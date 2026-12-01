@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Видео к уроку</title>
+<style>
+  :root{--brand:#007760;--brand-soft:#e6f2ef;--ink:#1d2b28;--muted:#5f6f6b;--line:#d9e2df;--bg:#ffffff;--warn:#b3261e;--warn-soft:#fdecea;--ok:#1e7d32;--ok-soft:#e8f5e9}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:600px;margin:0 auto;padding:12px}
+  .player{position:relative;aspect-ratio:16/9;background:#101614;border-radius:10px;overflow:hidden;color:#fff}
+  .poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 30% 30%,#24413a,#0d1311 70%);cursor:pointer;border:0;color:#fff;width:100%;font:inherit}
+  .play{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+  .play:after{content:"";border-left:20px solid #0d1311;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+  .poster b{font-size:16px}
+  .poster small{opacity:.75}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:34px;background:rgba(0,0,0,.55);display:flex;align-items:center;gap:10px;padding:0 10px;font-size:12px;opacity:.9}
+  .track{flex:1;height:4px;background:rgba(255,255,255,.25);border-radius:2px}
+  .dialog{position:absolute;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px}
+  .box{background:#f4f4f4;color:#222;border-radius:8px;max-width:400px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4);overflow:hidden}
+  .box-h{background:#e3e3e3;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:center}
+  .ico{width:18px;height:18px;border-radius:3px;background:#f2a900;display:grid;place-items:center;font-weight:700;font-size:12px;color:#222}
+  .box-b{padding:14px 14px 6px;font-size:14px}
+  .box-b p{margin:0 0 8px}
+  .file{font-size:12px;color:#555;background:#fff;border:1px solid #ddd;border-radius:4px;padding:6px 8px;margin:8px 0}
+  .btns{display:flex;gap:8px;justify-content:flex-end;padding:8px 14px 14px;flex-wrap:wrap}
+  button.b{font:inherit;font-size:14px;border-radius:6px;padding:8px 14px;cursor:pointer;border:1px solid #bbb;background:#fff}
+  button.primary{background:#1a73e8;border-color:#1a73e8;color:#fff}
+  .progress{height:6px;background:#ddd;border-radius:3px;overflow:hidden;margin:10px 0 4px}
+  .progress i{display:block;height:100%;width:0;background:#1a73e8;transition:width 1.6s linear}
+  .debrief{display:none;margin-top:14px;border-radius:10px;padding:16px;border:1px solid var(--line)}
+  .debrief.fail{background:var(--warn-soft);border-color:#f3c3be}
+  .debrief.pass{background:var(--ok-soft);border-color:#bfe0c3}
+  .debrief h2{margin:0 0 6px;font-size:18px}
+  .fail h2{color:var(--warn)} .pass h2{color:var(--ok)}
+  .debrief h3{margin:14px 0 6px;font-size:15px;color:var(--brand)}
+  .debrief ul{margin:0;padding-left:20px}
+  .debrief li{margin:0 0 4px}
+  .note{margin-top:14px;padding:10px 12px;background:#fff;border-left:4px solid var(--brand);border-radius:4px;font-size:13px;color:var(--muted)}
+  .again{margin-top:12px;background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="player" id="player">
+    <button class="poster" id="poster" type="button" aria-label="Смотреть видео">
+      <span class="play" aria-hidden="true"></span>
+      <b>Кибербезопасность на работе: вводное видео</b>
+      <small>3:42</small>
+    </button>
+    <div class="bar" aria-hidden="true"><span>▶</span><span>0:00 / 3:42</span><span class="track"></span><span>⛶</span></div>
+    <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <div class="box">
+        <div class="box-h"><span class="ico">!</span><span id="dlgTitle">Ошибка воспроизведения</span></div>
+        <div class="box-b" id="dlgBody">
+          <p><b>Не удаётся воспроизвести видео.</b></p>
+          <p>Ваша версия видеоплеера устарела. Обновите плеер, чтобы продолжить просмотр.</p>
+          <div class="file">VideoPlayer_Update.exe · 2,4 МБ</div>
+        </div>
+        <div class="btns" id="dlgBtns">
+          <button class="b" type="button" id="cancel">Отмена</button>
+          <button class="b primary" type="button" id="update">Обновить плеер</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="debrief" id="debrief" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  var poster=document.getElementById('poster'), dialog=document.getElementById('dialog'),
+      body=document.getElementById('dlgBody'), btns=document.getElementById('dlgBtns'),
+      deb=document.getElementById('debrief');
+  var original=body.innerHTML, originalBtns=btns.innerHTML;
+
+  var flags='<h3>Что должно было насторожить</h3><ul>'+
+    '<li>Чтобы посмотреть видео на сайте, ничего устанавливать не нужно – браузер справляется сам.</li>'+
+    '<li>Файл с расширением <b>.exe</b> – это программа, а не обновление страницы.</li>'+
+    '<li>Окно появилось неожиданно и предлагало «быстро решить проблему» одной кнопкой.</li></ul>'+
+    '<h3>Как правильно</h3><ul>'+
+    '<li>Закройте такое окно и ничего не скачивайте.</li>'+
+    '<li>Обновления устанавливайте только через настройки системы или ИТ-службу.</li>'+
+    '<li>Если уже скачали и запустили файл – сразу сообщите Ответственному лицу.</li></ul>'+
+    '<div class="note">Это учебная ловушка. Мы ничего не скачали на ваш компьютер и ничего не сохранили. Академия никогда не просит устанавливать программы для просмотра уроков. Результат не влияет на оценку.</div>'+
+    '<button class="again" type="button" id="again">Пройти ещё раз</button>';
+
+  function show(kind){
+    dialog.style.display='none';
+    poster.style.display='flex';
+    deb.className='debrief '+kind;
+    deb.innerHTML = kind==='fail'
+      ? '<h2>Стоп! Это была учебная ловушка</h2><p>Вы согласились скачать и запустить незнакомую программу, чтобы посмотреть видео. В жизни так на компьютер попадают вирусы и программы-шифровальщики. Не расстраивайтесь: на эту приманку попадаются очень многие – особенно когда торопятся.</p>'+flags
+      : '<h2>Отлично! Вы не попались</h2><p>Окно с предложением «обновить плеер» было учебной ловушкой. Вы правильно отказались скачивать программу.</p>'+flags;
+    deb.style.display='block';
+    document.getElementById('again').onclick=reset;
+    deb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function reset(){
+    deb.style.display='none'; body.innerHTML=original; btns.innerHTML=originalBtns; bind();
+  }
+  function bind(){
+    document.getElementById('cancel').onclick=function(){show('pass')};
+    document.getElementById('update').onclick=function(){
+      body.innerHTML='<p><b>Загрузка обновления…</b></p><div class="file">VideoPlayer_Update.exe</div><div class="progress"><i id="pr"></i></div><p style="font-size:12px;color:#666">Не закрывайте окно</p>';
+      btns.innerHTML='';
+      requestAnimationFrame(function(){requestAnimationFrame(function(){document.getElementById('pr').style.width='100%'})});
+      setTimeout(function(){show('fail')},1800);
+    };
+  }
+  poster.onclick=function(){ reset(); dialog.style.display='flex'; document.getElementById('update').focus(); };
+  bind();
+})();
+</script>
+</body>
+</html>
