@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр разговора с нарушителем</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: деловой, спокойный, как наставник на участке
+   IDEA: карточка разговора – реплика работника, ваш ответ, разбор
+   PICTURE: сам диалог: пузырь работника и варианты ответа
+   COLOUR and TYPE: фирменный #007760, белый фон, PT Sans
+   LAYOUT: одна колонка до 600 px для iframe */
+:root{color-scheme:light dark;--brand:#007760;--brand-soft:light-dark(#e6f2ef,#123a33);--bg:light-dark(#ffffff,#121615);--card:light-dark(#f6f8f7,#1b2120);--ink:light-dark(#1b2421,#e8eeec);--muted:light-dark(#5b6763,#a4b0ac);--line:light-dark(#d9e1de,#2e3836);--good:light-dark(#0a7a4b,#5fd39c);--mid:light-dark(#a86a00,#f0b44c);--bad:light-dark(#b3261e,#f28b82)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'PT Sans',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:600px;margin:0 auto;padding:16px}
+h1{font-size:24px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.scen{display:grid;gap:12px}
+.scen button{all:unset;cursor:pointer;display:block;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.scen button:hover,.scen button:focus-visible{border-color:var(--brand);outline:2px solid var(--brand);outline-offset:1px}
+.scen b{display:block;font-size:17px;margin-bottom:4px}
+.scen span{color:var(--muted);font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-bottom:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.stage{display:inline-block;background:var(--brand);color:#fff;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.ctx{font-size:15px;color:var(--muted);margin:0 0 12px}
+.say{position:relative;background:var(--brand-soft);border-radius:4px 14px 14px 14px;padding:12px 14px;margin:0 0 14px}
+.say small{display:block;font-weight:700;color:var(--brand);margin-bottom:2px}
+:root[data-theme=dark] .say small{color:#7fd1bd}
+.q{font-weight:700;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;display:block;padding:12px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.opt:hover,.opt:focus-visible{border-color:var(--brand);outline:2px solid var(--brand);outline-offset:1px}
+.opt[disabled]{cursor:default;opacity:.55}
+.opt.sel{opacity:1;border-width:2px}
+.opt.s2{border-color:var(--good)}.opt.s1{border-color:var(--mid)}.opt.s0{border-color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--card);border-left:4px solid var(--line)}
+.fb.s2{border-left-color:var(--good)}.fb.s1{border-left-color:var(--mid)}.fb.s0{border-left-color:var(--bad)}
+.fb .v{font-weight:700;margin-bottom:4px}
+.fb.s2 .v{color:var(--good)}.fb.s1 .v{color:var(--mid)}.fb.s0 .v{color:var(--bad)}
+.fb .r{font-style:italic;margin:6px 0}
+.btn{all:unset;cursor:pointer;display:inline-block;margin-top:14px;background:var(--brand);color:#fff;font-weight:700;padding:11px 20px;border-radius:10px;min-height:22px}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.res{text-align:center;padding:8px 0 4px}
+.score{font-size:48px;font-weight:700;color:var(--brand);line-height:1}
+.res p{margin:8px 0 0}
+.sum{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:6px}
+.sum li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:8px;background:var(--card);font-size:15px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
+.dot.s2{background:var(--good)}.dot.s1{background:var(--mid)}.dot.s0{background:var(--bad)}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+const SC=[
+{id:'helmet',title:'Опытный монтажник без каски',short:'Стаж 25 лет, работает в зоне действия крана без каски.',
+ctx:'Строительная площадка. Работает автокран. Монтажник Ерлан Серикович – стаж 25 лет, авторитет в бригаде – стоит в зоне работы крана, каска висит на поясе.',
+who:'Ерлан Серикович',
+steps:[
+{stage:'Шаг 1. Остановить опасную работу',say:'(принимает груз, на вас не смотрит)',q:'Ваши первые слова?',
+o:[
+{t:'«Ерлан Серикович, подождите! Каску – сейчас, здесь работает кран».',s:2,r:'Надевает каску, ворчит: «Да сколько можно…»',f:'Верно: угроза непосредственная, поэтому сначала – устранить опасность. Коротко, по делу, без оценок.'},
+{t:'«Опять без каски! Я же в прошлый раз вам говорил!»',s:0,r:'«Ты меня ещё учить будешь? Я тут двадцать пять лет работаю».',f:'Упрёк и «опять» превращают разговор в спор о личности. При этом каска так и не надета – опасность осталась.'},
+{t:'Дождаться, когда кран закончит подъём, и поговорить после.',s:0,r:'Подъём продолжается. Работник всё это время в опасной зоне без каски.',f:'Если угроза есть прямо сейчас, ждать нельзя. Разговор – потом, а остановить опасную работу нужно сразу.'}
+]},
+{stage:'Шаг 2. Спросить о причине',say:'«Да мешает она! Всю жизнь без неё работали – и ничего».',q:'Как выяснить причину?',
+o:[
+{t:'«Почему вы постоянно нарушаете?»',s:0,r:'«А я не нарушаю, я работаю. В отличие от некоторых».',f:'Вопрос «почему нарушаете» звучит как обвинение и вызывает оправдания, а не информацию.'},
+{t:'«Что именно мешает – жарко или она плохо сидит?»',s:2,r:'«Подшлемник порвался, она сползает. На верхотуре в ней не повернуться».',f:'Отлично: открытый вопрос показал, что есть и практическая причина – неисправная каска. Это уже «не может», а не только «не хочет».'},
+{t:'«Все так говорят, но правила есть правила».',s:0,r:'«Ну-ну». Разговор окончен.',f:'Вы не узнали причину. Без неё нельзя выбрать меру – и через час каска снова будет на поясе.'}
+]},
+{stage:'Шаг 3. Сослаться на требование',say:'«Ну и что теперь – в ней мучиться?»',q:'Как объяснить требование?',
+o:[
+{t:'«Так положено, и всё».',s:0,r:'Пожимает плечами.',f:'Ссылка «так положено» не объясняет, зачем требование. Опытного работника это не убедит.'},
+{t:'«В инструкции и в наряде-допуске каска в зоне работы крана обязательна. Строп может сорваться – тут опыт не спасёт».',s:2,r:'«Ну… это да, бывало, что и срывался».',f:'Верно: требование из документа плюс понятная опасность. Опытный работник сам знает такие случаи.'},
+{t:'«За такое в прошлом году одного уволили».',s:1,r:'«Меня не уволят».',f:'Угроза может сработать на время, но не меняет отношения. И решение об увольнении принимаете не вы.'}
+]},
+{stage:'Шаг 4. Договориться',say:'«Ладно. Но с этим подшлемником работать невозможно».',q:'О чём договориться?',
+o:[
+{t:'«Будьте, пожалуйста, внимательнее».',s:0,r:'«Буду». Подшлемник остаётся рваным.',f:'Общая просьба – не договорённость. Нет действия, исполнителя и срока; проблема с каской не решена.'},
+{t:'«Сегодня подам заявку на замену подшлемника, завтра к обеду будет новый. До этого – в каске, подтяните ремешок. И подскажете молодым, что в зону крана без каски нельзя?»',s:2,r:'«Договорились. Молодёжь построю».',f:'Отлично: что, кто, когда – и опыт работника использован в пользу безопасности.'},
+{t:'«Пусть ваш начальник разбирается».',s:1,r:'«Пусть разбирается».',f:'Сообщить руководителю правильно, но без конкретной договорённости с работником ничего не изменится сегодня.'}
+]},
+{stage:'Шаг 5. Зафиксировать и проверить',say:'(возвращается к работе в каске)',q:'Что делаете после разговора?',
+o:[
+{t:'Ничего не записываю – договорились же.',s:0,r:'Через неделю всё повторяется, а подтвердить прошлый разговор нечем.',f:'Без записи нет ни контроля, ни основания для дальнейших мер, если нарушение повторится.'},
+{t:'Записываю нарушение, причину и договорённость, подаю заявку на подшлемник, завтра проверяю.',s:2,r:'На следующий день: новый подшлемник, Ерлан Серикович в каске.',f:'Верно: факты записаны, организационная причина устранена, выполнение проверено.'},
+{t:'Сразу пишу служебную записку о дисциплинарном взыскании.',s:0,r:'Работник узнаёт о записке и воспринимает разговор как ловушку.',f:'Преждевременно: причина частично организационная, а договорённость только что достигнута. Взыскание – для повторного нарушения при устранённых причинах.'}
+]}
+]},
+{id:'gloves',title:'Новая работница без перчаток',short:'Работает с едким моющим средством голыми руками.',
+ctx:'Пищевое производство, санитарная обработка оборудования. Айгерим работает второй месяц. Разводит концентрат щелочного моющего средства без перчаток.',
+who:'Айгерим',
+steps:[
+{stage:'Шаг 1. Остановить опасную работу',say:'(наливает концентрат в ведро)',q:'Ваши первые слова?',
+o:[
+{t:'Громко, при бригаде: «Стоп! Вы что делаете без перчаток?!»',s:1,r:'Вздрагивает, краснеет, коллеги оборачиваются.',f:'Остановить работу нужно, но публичный окрик пугает новичка: следующий раз она просто спрячет нарушение.'},
+{t:'«Айгерим, отставьте, пожалуйста, ёмкость. Это средство разъедает кожу – давайте на минуту отойдём».',s:2,r:'Отставляет ёмкость: «Я что-то не так делаю?»',f:'Верно: опасность устранена спокойно, работница готова слушать.'},
+{t:'Пройти мимо и потом сказать мастеру.',s:0,r:'Через десять минут у работницы покраснение на руках.',f:'Опасность была прямо сейчас – её нужно было остановить, а не откладывать.'}
+]},
+{stage:'Шаг 2. Спросить о причине',say:'«Я быстро, тут немного осталось…»',q:'Как выяснить причину?',
+o:[
+{t:'«Вы же проходили инструктаж! Знаете, что нельзя!»',s:0,r:'Молчит: «Простите…»',f:'Упрёк закрывает разговор. Причину вы так и не узнали.'},
+{t:'«Расскажите, чем вы обычно защищаете руки при этой работе?»',s:2,r:'«Мне ещё не выдали перчатки. Мастер сказал – пока так, до поставки».',f:'Отлично: выяснилось, что причина организационная – «не может», а не «не хочет».'},
+{t:'«Перчатки у вас есть?»',s:1,r:'«Нет».',f:'Факт вы узнали, но не причину: почему их нет и кто разрешил так работать. Открытый вопрос дал бы больше.'}
+]},
+{stage:'Шаг 3. Сослаться на требование',say:'«Мастер же разрешил…»',q:'Что ответить?',
+o:[
+{t:'«С этим средством без перчаток работать нельзя – оно вызывает химический ожог, это есть в инструкции. Без выданных СИЗ вы вправе не выполнять эту работу и письменно сообщить руководителю».',s:2,r:'«Я не знала, что можно отказаться».',f:'Верно: требование, опасность и право работника. Новичок часто не знает, что вправе отказаться от работы без СИЗ.'},
+{t:'«Мастер не прав, но раз сказал – доделайте аккуратно».',s:0,r:'Продолжает работу голыми руками.',f:'Вы фактически разрешили опасную работу. Ответственность за это ляжет и на вас.'},
+{t:'«Это нарушение, я обязан его зафиксировать».',s:1,r:'«Но мне же не дали перчатки…»',f:'Нарушение действительно есть, но не со стороны работницы: СИЗ не выдал работодатель. Фиксировать нужно организационную причину.'}
+]},
+{stage:'Шаг 4. Договориться',say:'«И что мне теперь делать?»',q:'О чём договориться?',
+o:[
+{t:'«Доделайте, а потом сразу вымойте руки».',s:0,r:'Доделывает. К вечеру – раздражение кожи.',f:'Опасность осталась. Мытьё рук после не заменяет защиту во время работы.'},
+{t:'«Сейчас вместе с мастером возьмём перчатки на складе. До этого эту работу не продолжаем. А о выдаче СИЗ я сегодня же сообщу начальнику цеха».',s:2,r:'Через 15 минут – в перчатках, работа продолжена.',f:'Отлично: конкретное действие, исполнитель и срок, а проблема выдачи СИЗ передана тому, кто её решает.'},
+{t:'«Скажите мастеру, чтобы выдал перчатки».',s:1,r:'Неуверенно кивает. К мастеру так и не идёт.',f:'Новичку сложно требовать что-то от мастера. Эту часть лучше взять на себя.'}
+]},
+{stage:'Шаг 5. Зафиксировать и проверить',say:'(работает в перчатках)',q:'Что делаете после разговора?',
+o:[
+{t:'Записываю нарушение на работницу и требую объяснительную.',s:0,r:'Работница расстроена: наказали за то, что ей не выдали СИЗ.',f:'Работница не виновата: СИЗ не выданы, мастер разрешил так работать. Взыскание здесь несправедливо и спорно.'},
+{t:'Пишу служебную записку руководителю: СИЗ не выданы по нормам, мастер допустил работу без них. Проверяю выдачу перчаток всей смене.',s:2,r:'На следующий день перчатки выданы всем новичкам участка.',f:'Верно: причина зафиксирована, решена на уровне организации и проверена для всех, а не только для одной работницы.'},
+{t:'Устно предупреждаю мастера, на этом всё.',s:1,r:'Через неделю на участок приходит ещё один новичок – тоже без перчаток.',f:'Устное предупреждение не решает системную проблему выдачи СИЗ и не оставляет следа.'}
+]}
+]}
+];
+const V={2:'Лучший вариант',1:'Частично верно',0:'Неудачный вариант'};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sc=null,i=0,picks=[];
+function home(){
+ sc=null;
+ app.innerHTML=`<h1>Тренажёр: разговор с нарушителем</h1><p class="sub">Выберите ситуацию. На каждом из пяти шагов разговора выберите реплику и посмотрите, как отреагирует работник.</p><div class="scen">${SC.map((s,k)=>`<button data-k="${k}"><b>${esc(s.title)}</b><span>${esc(s.short)}</span></button>`).join('')}</div><p class="note">Ситуации и имена вымышлены.</p>`;
+ app.querySelectorAll('.scen button').forEach(b=>b.onclick=()=>start(+b.dataset.k));
+}
+function start(k){sc=SC[k];i=0;picks=[];step();}
+function step(){
+ const st=sc.steps[i];
+ app.innerHTML=`<div class="top"><span>${esc(sc.title)}</span><span>Шаг ${i+1} из ${sc.steps.length}</span></div><div class="bar"><i style="width:${i/sc.steps.length*100}%"></i></div>
+ ${i===0?`<p class="ctx">${esc(sc.ctx)}</p>`:''}<span class="stage">${esc(st.stage)}</span>
+ <div class="say"><small>${esc(sc.who)}</small>${esc(st.say)}</div><p class="q">${esc(st.q)}</p>
+ <div class="opts">${st.o.map((o,n)=>`<button class="opt" data-n="${n}">${esc(o.t)}</button>`).join('')}</div><div id="fb"></div>`;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.n));
+ app.querySelector('.opt').focus({preventScroll:true});
+}
+function choose(n){
+ const st=sc.steps[i],o=st.o[n];picks.push({stage:st.stage,s:o.s});
+ app.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===n)b.classList.add('sel','s'+o.s);});
+ const last=i===sc.steps.length-1;
+ const fb=document.getElementById('fb');
+ fb.innerHTML=`<div class="fb s${o.s}"><div class="v">${V[o.s]}</div><div class="r">${esc(o.r)}</div><div>${esc(o.f)}</div></div><button class="btn" id="nx">${last?'Посмотреть итог':'Дальше'}</button>`;
+ const nx=document.getElementById('nx');nx.onclick=()=>{i++;last?result():step();};nx.focus({preventScroll:true});
+ fb.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function result(){
+ const tot=picks.reduce((a,p)=>a+p.s,0),max=sc.steps.length*2;
+ const msg=tot>=9?'Отличный разговор: причина найдена, договорённость конкретная, результат зафиксирован.':tot>=6?'Неплохо, но в некоторых шагах разговор мог уйти в спор или закончиться ничем. Посмотрите разбор.':'Разговор вряд ли изменит поведение работника. Пройдите ещё раз и обратите внимание на вопросы о причине и на договорённость.';
+ app.innerHTML=`<div class="top"><span>${esc(sc.title)}</span><span>Итог</span></div><div class="bar"><i style="width:100%"></i></div>
+ <div class="res"><div class="score">${tot} из ${max}</div><p>${msg}</p></div>
+ <ul class="sum">${picks.map(p=>`<li><span class="dot s${p.s}"></span><span><b>${esc(p.stage)}</b> – ${V[p.s].toLowerCase()}</span></li>`).join('')}</ul>
+ <button class="btn" id="again">Пройти ещё раз</button> <button class="btn ghost" id="other">Другая ситуация</button>`;
+ const k=SC.indexOf(sc);
+ document.getElementById('again').onclick=()=>start(k);
+ document.getElementById('other').onclick=home;
+}
+home();
+}
+</script>
+</body>
+</html>
