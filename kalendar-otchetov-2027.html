@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой календарь отчётов-2027</title>
+<style>
+  :root{
+    --brand:#007760; --brand-dark:#005a49; --brand-soft:#e6f2ef;
+    --ink:#1d2b28; --muted:#5d6e6a; --line:#d7e2df; --bg:#ffffff;
+    --warn:#b4530a; --warn-soft:#fdf1e6; --done:#6b7d79;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45}
+  .app{max-width:600px;margin:0 auto;padding:14px 16px 16px;min-height:560px}
+  .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .logo{width:36px;height:36px;border-radius:8px;background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+  .head h1{font-size:18px;margin:0;line-height:1.2}
+  .head small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+  .progress{height:4px;background:var(--brand-soft);border-radius:2px;margin:0 0 18px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+  .screen{display:none}
+  .screen.on{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  h2{font-size:19px;margin:0 0 8px;line-height:1.3}
+  p{margin:0 0 12px}
+  .muted{color:var(--muted);font-size:13px}
+  .hint{background:var(--brand-soft);border-radius:8px;padding:10px 12px;font-size:13px;margin:0 0 14px}
+  .hint b{color:var(--brand-dark)}
+  details.hint summary{cursor:pointer;font-weight:600;color:var(--brand-dark)}
+  details.hint ul{margin:8px 0 0;padding-left:18px}
+  .opts{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+  .opt{display:flex;align-items:flex-start;gap:10px;border:1.5px solid var(--line);border-radius:10px;
+    padding:11px 12px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit;width:100%}
+  .opt:hover{border-color:var(--brand)}
+  .opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+  .opt .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:1px}
+  .opt.sel .dot{border-color:var(--brand);background:radial-gradient(var(--brand) 45%,transparent 50%)}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+  button.btn{font:inherit;font-weight:600;border-radius:8px;padding:10px 16px;cursor:pointer;
+    border:1.5px solid var(--brand);background:var(--brand);color:#fff}
+  button.btn:hover{background:var(--brand-dark)}
+  button.btn[disabled]{opacity:.4;cursor:default}
+  button.ghost{background:#fff;color:var(--brand)}
+  button.ghost:hover{background:var(--brand-soft)}
+  button.link{background:none;border:0;color:var(--brand);font:inherit;font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+  .warnbox{background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:6px;padding:9px 12px;font-size:13px;margin:0 0 12px}
+  .warnbox b{color:var(--warn)}
+  .card{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;overflow:hidden;background:#fff}
+  .card.done{opacity:.6}
+  .card-top{display:flex;gap:12px;padding:10px 12px}
+  .date{flex:none;width:54px;align-self:flex-start;text-align:center;border-radius:8px;background:var(--brand);color:#fff;padding:6px 0}
+  .date b{display:block;font-size:22px;line-height:1}
+  .date span{font-size:12px;text-transform:lowercase}
+  .card.done .date{background:var(--done)}
+  .card-main{flex:1;min-width:0}
+  .card-main h3{font-size:15px;margin:0 0 2px;line-height:1.3}
+  .idx{display:inline-block;font-size:12px;font-weight:700;color:var(--brand-dark);background:var(--brand-soft);
+    border-radius:4px;padding:1px 6px;margin-bottom:4px}
+  .left{font-size:13px;font-weight:600;color:var(--brand-dark)}
+  .left.soon{color:var(--warn)}
+  .left.past{color:var(--muted)}
+  .shift{font-size:12px;color:var(--warn);margin-top:2px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .donebox{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none}
+  .donebox input{accent-color:var(--brand);width:16px;height:16px}
+  .more{border-top:1px solid var(--line);padding:0 12px}
+  .more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--brand);padding:6px 0}
+  .more ul{margin:0 0 8px;padding-left:18px;font-size:13px}
+  .more p{font-size:13px;margin:0 0 8px}
+  .none{border:1.5px dashed var(--line);border-radius:10px;padding:14px;font-size:14px;margin-bottom:12px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+  .actions .btn{flex:1 1 170px}
+  .foot{font-size:12px;color:var(--muted);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;
+    font-size:13px;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:.92}
+  @media print{
+    .progress,.nav,.actions,.donebox,.foot button,.toast,#restart{display:none!important}
+    .screen{display:none!important} #s-result{display:block!important}
+    .more{display:block} .more summary{display:none}
+    details.more:not([open])>*:not(summary){display:block}
+    .card{break-inside:avoid}
+    .app{padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="head">
+    <div class="logo">2027</div>
+    <h1>Мой календарь отчётов-2027<small>БиОТ и экология · журнал «Охрана труда. Казахстан»</small></h1>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+
+  <!-- Старт -->
+  <section class="screen on" id="s-start">
+    <h2>Какие отчёты сдавать вашей организации в 2027 году</h2>
+    <p>Ответьте на 5 вопросов – календарь покажет только ваши формы, сроки с учётом переносов на рабочий день и штраф за опоздание.</p>
+    <div class="hint"><b>Что учтено:</b> статформы 1-Т (условия труда), 7-ТПЗ, 2-ТП (воздух) и 4-ОС, их редакции на 1 января 2027 года и выходные дни 2027 года.</div>
+    <div class="nav"><span></span><button class="btn" data-go="next">Начать</button></div>
+    <p class="muted" style="margin-top:14px">Хотите сразу увидеть все сроки? <button class="link" id="showAll">Показать все формы</button></p>
+  </section>
+
+  <!-- Вопросы строятся скриптом -->
+  <div id="questions"></div>
+
+  <!-- Результат -->
+  <section class="screen" id="s-result">
+    <h2 id="resTitle">Ваши отчёты на 2027 год</h2>
+    <p class="muted" id="resSub"></p>
+    <div id="cards"></div>
+    <div class="warnbox"><b>Не путайте формы.</b> С 2027 года обновлён годовой «Отчёт по труду» 1-Т, а форма 1-Т (условия труда) не менялась.</div>
+    <div class="actions">
+      <button class="btn" id="icsBtn">Добавить в мой календарь</button>
+      <button class="btn ghost" id="printBtn">Распечатать</button>
+    </div>
+    <p class="muted">Файл .ics открывают Outlook, Google Календарь и телефон. Напоминания – за 10 и за 3 дня до срока.</p>
+    <div class="foot">
+      Сроки – по статформам в редакции на 1 января 2027 года. Если срок выпадает на нерабочий день, он переносится на следующий рабочий день. <button class="link" id="restart">Пройти заново</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Данные ---------- */
+  // Размер штрафов по ст. 497 КоАП РК (МРП): опоздание / недостоверные данные повторно в течение года
+  var FINES = {
+    small:  {label:"Малое предпринимательство (в т. ч. ИП)", late:14,  false2:20},
+    nko:    {label:"Некоммерческая организация",              late:14,  false2:20},
+    medium: {label:"Среднее предпринимательство",             late:20,  false2:40},
+    large:  {label:"Крупное предпринимательство",             late:120, false2:150}
+  };
+
+  var MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  var MON_SHORT = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+  var WD = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+
+  // Нерабочие дни 2027 года (праздники и переносы), кроме суббот и воскресений
+  var HOLIDAYS_2027 = ["2027-01-01","2027-01-04","2027-01-07"];
+
+  var FORMS = [
+    {
+      id:"ut", short:"Условия труда", idx:"1-Т (условия труда)",
+      name:"Отчёт о численности работников, занятых во вредных и других неблагоприятных условиях труда",
+      base:"2027-01-31", baseText:"до 31 января",
+      npa:"Приложение 5 к приказу Председателя Комитета по статистике МНЭ РК от 07.09.2020 № 34",
+      prep:[
+        "Среднесписочная и фактическая численность за 2026 год, в том числе женщин и лиц до 18 лет, занятых в ночную смену",
+        "Результаты оценки профессиональных рисков (степени 1–5), а если её не проводили, – результаты аттестации по условиям труда",
+        "Списки работников с социальными гарантиями: доп. отпуск, сокращённый день, молоко и ЛПП, повышенная оплата, спецпособие",
+        "Бухгалтерские данные о затратах на ОТ за год: гарантии, обучение, СИЗ, СКЗ, санбытовые помещения, оценка рисков, медосмотры"
+      ]
+    },
+    {
+      id:"tpz", short:"Травматизм и профзаболевания", idx:"7-ТПЗ",
+      name:"Отчёт о травматизме, связанном с трудовой деятельностью, и профессиональных заболеваниях",
+      base:"2027-02-25", baseText:"до 25 февраля",
+      npa:"Приложение 13 к приказу Руководителя Бюро национальной статистики АСПиР РК от 18.10.2022 № 34",
+      prep:[
+        "Акты о несчастных случаях, по которым расследование проводили в 2026 году",
+        "Коды вида травмы, части тела, вида происшествия и причины – по справочникам из приложений к статформе",
+        "Дни нетрудоспособности по каждому случаю – календарные и рабочие, в том числе по случаям, перешедшим с 2025 года",
+        "Материальные последствия несчастных случаев (без выплат страховых компаний)"
+      ]
+    },
+    {
+      id:"air", short:"Охрана атмосферного воздуха", idx:"2-ТП (воздух)",
+      name:"Отчёт об охране атмосферного воздуха",
+      base:"2027-04-10", baseText:"до 10 апреля",
+      npa:"Приложение 17 к приказу Председателя Комитета по статистике МНЭ РК от 21.02.2020 № 24",
+      prep:[
+        "Журналы учёта стационарных источников загрязнения и их характеристик",
+        "Журналы учёта работы газоочистных и пылеулавливающих установок, их паспорта",
+        "Результаты инструментальных замеров и расчётов выбросов за 2026 год (в тоннах, до пяти знаков после запятой)",
+        "Нормативы ПДВ или декларируемый объём – для объектов III категории"
+      ]
+    },
+    {
+      id:"os", short:"Затраты на охрану окружающей среды", idx:"4-ОС",
+      name:"Отчёт о затратах на охрану окружающей среды",
+      base:"2027-04-15", baseText:"до 15 апреля",
+      npa:"Приложение 19 к приказу Председателя Комитета по статистике МНЭ РК от 21.02.2020 № 24",
+      prep:[
+        "Бухгалтерские данные о текущих затратах на охрану окружающей среды за 2026 год",
+        "Первичные документы: приходные и товарно-транспортные накладные, платёжные документы",
+        "Затраты на оплату труда эколога и персонала природоохранных объектов",
+        "Справочник КДЗООС и УР с сайта stat.gov.kz – чтобы разнести затраты по видам деятельности"
+      ]
+    }
+  ];
+
+  /* ---------- Вопросы ---------- */
+  var QUESTIONS = [
+    {
+      id:"size",
+      title:"К какой категории относится ваша организация?",
+      note:"От этого зависит размер штрафа за опоздание с отчётом.",
+      opts:[["small",FINES.small.label],["medium",FINES.medium.label],["large",FINES.large.label],["nko",FINES.nko.label]]
+    },
+    {
+      id:"ut",
+      title:"Основной вид деятельности – одна из этих сфер?",
+      hint:{sum:"Какие сферы",
+        list:["сельское, лесное и рыбное хозяйство","промышленность","строительство","транспорт и складирование",
+              "услуги по проживанию и питанию","информация и связь","профессиональная, научная и техническая деятельность",
+              "здравоохранение и социальное обслуживание населения"]},
+      note:"Форму 1-Т (условия труда) не сдают те, кто отчитывается по форме 2-МП «О деятельности малого предприятия».",
+      opts:[["yes","Да, и мы не сдаём форму 2-МП"],["no","Нет, другая сфера"],["mp","Сфера подходит, но мы сдаём 2-МП"],["unsure","Не уверены"]]
+    },
+    {
+      id:"tpz",
+      title:"Расследовали ли в 2026 году несчастный случай, связанный с трудовой деятельностью?",
+      note:"Учитываются случаи, зарегистрированные в организации или её подразделении, и острые профзаболевания, оформленные актом.",
+      opts:[["yes","Да"],["no","Нет"],["unsure","Не уверены"]]
+    },
+    {
+      id:"air",
+      title:"Есть ли стационарные источники выбросов в атмосферу с таким объёмом выбросов?",
+      note:"Объём – разрешённый или задекларированный. Передвижные источники (автотранспорт) не считаются, а дизель-генераторы на стационарной площадке – считаются.",
+      opts:[["yes","Больше 0,999 т в год"],["yes12","От 0,500 до 0,999 т, и есть вещества I или II класса опасности"],["no","Меньше, или источников нет"],["unsure","Не уверены"]]
+    },
+    {
+      id:"os",
+      title:"Использует ли организация природные ресурсы или ведёт природоохранную деятельность?",
+      note:"Например: есть стационарные источники выбросов или сбросов, образуются отходы производства и потребления, есть природоохранные затраты. Форму 4-ОС сдают юрлица и их подразделения, ИП – нет.",
+      opts:[["yes","Да"],["ip","Да, но мы ИП"],["no","Нет"],["unsure","Не уверены"]]
+    }
+  ];
+
+  /* ---------- Состояние ---------- */
+  var answers = {};
+  var showAllMode = false;
+  var store = {
+    get:function(k){ try{ return JSON.parse(localStorage.getItem("otk2027_"+k)); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem("otk2027_"+k, JSON.stringify(v)); }catch(e){} }
+  };
+  var done = store.get("done") || {};
+
+  /* ---------- Даты ---------- */
+  function parse(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function isOff(d){ var w=d.getDay(); return w===0 || w===6 || HOLIDAYS_2027.indexOf(iso(d))>=0; }
+  function deadline(f){
+    var d = parse(f.base), shifted = false, first = new Date(d);
+    while(isOff(d)){ d.setDate(d.getDate()+1); shifted = true; }
+    return {date:d, shifted:shifted, first:first};
+  }
+  function human(d){ return d.getDate()+" "+MONTHS[d.getMonth()]; }
+  function daysLeft(d){
+    var t = new Date(); t.setHours(0,0,0,0);
+    return Math.round((d - t)/86400000);
+  }
+  function plural(n, a, b, c){
+    var m10=n%10, m100=n%100;
+    if(m10===1 && m100!==11) return a;
+    if(m10>=2 && m10<=4 && (m100<12 || m100>14)) return b;
+    return c;
+  }
+
+  /* ---------- Экраны ---------- */
+  var qWrap = document.getElementById("questions");
+  QUESTIONS.forEach(function(q, i){
+    var s = document.createElement("section");
+    s.className = "screen"; s.id = "s-q"+i;
+    var html = '<p class="muted">Вопрос '+(i+1)+' из '+QUESTIONS.length+'</p><h2>'+q.title+'</h2>';
+    if(q.hint){
+      html += '<details class="hint"><summary>'+q.hint.sum+'</summary><ul>'+q.hint.list.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul></details>';
+    }
+    if(q.note) html += '<p class="muted">'+q.note+'</p>';
+    html += '<div class="opts">';
+    q.opts.forEach(function(o){
+      html += '<button type="button" class="opt" data-q="'+q.id+'" data-v="'+o[0]+'"><span class="dot"></span><span>'+o[1]+'</span></button>';
+    });
+    html += '</div><div class="nav"><button class="btn ghost" data-go="back">Назад</button><button class="btn" data-go="next" disabled>Далее</button></div>';
+    s.innerHTML = html;
+    qWrap.appendChild(s);
+  });
+
+  var order = ["s-start"].concat(QUESTIONS.map(function(_,i){return "s-q"+i;})).concat(["s-result"]);
+  var cur = 0;
+  function show(i){
+    cur = i;
+    order.forEach(function(id, k){ document.getElementById(id).classList.toggle("on", k===i); });
+    document.getElementById("bar").style.width = (i/(order.length-1)*100)+"%";
+    if(order[i]==="s-result") render();
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+
+  document.getElementById("app").addEventListener("click", function(e){
+    var opt = e.target.closest(".opt");
+    if(opt){
+      var q = opt.getAttribute("data-q");
+      answers[q] = opt.getAttribute("data-v");
+      opt.parentNode.querySelectorAll(".opt").forEach(function(b){ b.classList.toggle("sel", b===opt); });
+      var nx = opt.closest(".screen").querySelector('[data-go="next"]');
+      if(nx) nx.disabled = false;
+      return;
+    }
+    var go = e.target.closest("[data-go]");
+    if(go){
+      showAllMode = false;
+      show(go.getAttribute("data-go")==="next" ? Math.min(cur+1, order.length-1) : Math.max(cur-1, 0));
+    }
+  });
+  document.getElementById("showAll").addEventListener("click", function(){ showAllMode = true; show(order.length-1); });
+  document.getElementById("restart").addEventListener("click", function(){
+    answers = {}; showAllMode = false;
+    document.querySelectorAll(".opt.sel").forEach(function(b){ b.classList.remove("sel"); });
+    document.querySelectorAll('.screen [data-go="next"]').forEach(function(b,i){ if(i>0) b.disabled = true; });
+    show(0);
+  });
+
+  /* ---------- Логика отбора ---------- */
+  function status(f){
+    if(showAllMode) return "show";
+    var a = answers[f.id];
+    if(f.id==="air") return (a==="yes"||a==="yes12") ? "yes" : (a==="unsure" ? "unsure" : "no");
+    if(f.id==="os")  return a==="yes" ? "yes" : (a==="unsure" ? "unsure" : "no");
+    return a==="yes" ? "yes" : (a==="unsure" ? "unsure" : "no");
+  }
+
+  function selected(){
+    return FORMS.filter(function(f){ var s=status(f); return s==="yes"||s==="unsure"||s==="show"; });
+  }
+
+  function render(){
+    var size = FINES[answers.size] || null;
+    var list = selected();
+    var box = document.getElementById("cards");
+    var title = document.getElementById("resTitle"), sub = document.getElementById("resSub");
+    if(showAllMode){
+      title.textContent = "Все сроки отчётов на 2027 год";
+      sub.textContent = "Показаны все четыре формы. Чтобы оставить только ваши, пройдите короткий опрос.";
+    } else {
+      title.textContent = "Ваши отчёты на 2027 год";
+      sub.textContent = list.length
+        ? "Форм к сдаче: "+list.length+". Отмечайте сданные – отметки сохранятся в этом браузере."
+        : "";
+    }
+    if(!list.length){
+      box.innerHTML = '<div class="none">По вашим ответам ни одна из четырёх форм не подходит. Проверьте календарь в «Кабинете респондента» на cabinet.stat.gov.kz – там видны все формы, назначенные вашей организации.</div>';
+      document.getElementById("icsBtn").disabled = true;
+      return;
+    }
+    document.getElementById("icsBtn").disabled = false;
+    box.innerHTML = list.map(function(f){
+      var dl = deadline(f), n = daysLeft(dl.date), isDone = !!done[f.id];
+      var leftTxt, leftCls = "left";
+      if(isDone){ leftTxt = "Сдано"; leftCls += " past"; }
+      else if(n < 0){ leftTxt = "Срок прошёл"; leftCls += " past"; }
+      else if(n === 0){ leftTxt = "Сегодня последний день"; leftCls += " soon"; }
+      else { leftTxt = "Осталось "+n+" "+plural(n,"день","дня","дней"); if(n<=14) leftCls += " soon"; }
+      var shift = dl.shifted
+        ? '<div class="shift">'+human(dl.first)+' – '+WD[dl.first.getDay()]+', срок переносится на '+human(dl.date)+'</div>'
+        : '<div class="muted" style="font-size:12px">'+WD[dl.date.getDay()]+', '+human(dl.date)+'</div>';
+      var unsure = (status(f)==="unsure")
+        ? '<div class="shift">Вы ответили «не уверены» – сверьтесь с перечнем отчитывающихся в самой статформе.</div>' : "";
+      var fine = size
+        ? '<p><b>Штраф за опоздание:</b> '+size.late+' МРП. За недостоверные данные – предупреждение, при повторном нарушении в течение года – '+size.false2+' МРП (ст. 497 КоАП РК).</p>'
+        : '<p><b>Штраф за опоздание:</b> от 14 до 120 МРП в зависимости от категории организации (ст. 497 КоАП РК).</p>';
+      return '<div class="card'+(isDone?" done":"")+'" data-id="'+f.id+'">'+
+        '<div class="card-top"><div class="date"><b>'+dl.date.getDate()+'</b><span>'+MON_SHORT[dl.date.getMonth()]+'</span></div>'+
+        '<div class="card-main"><span class="idx">'+f.idx+'</span><h3>'+f.short+'</h3>'+
+        '<div class="row"><div class="'+leftCls+'">'+leftTxt+'</div>'+
+        '<label class="donebox"><input type="checkbox" data-done="'+f.id+'"'+(isDone?" checked":"")+'> Отчёт сдан</label></div>'+shift+unsure+'</div></div>'+
+        '<details class="more"><summary>Что подготовить и какой штраф</summary><p><b>'+f.name+'</b></p><ul>'+
+        f.prep.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>'+fine+
+        '<p class="muted">Форма: '+f.npa+'. Сдать можно на бумаге или электронно – в «Кабинете респондента» (cabinet.stat.gov.kz) с ЭЦП.</p></details></div>';
+    }).join("");
+  }
+
+  document.getElementById("cards").addEventListener("change", function(e){
+    var id = e.target.getAttribute("data-done");
+    if(!id) return;
+    if(e.target.checked) done[id] = true; else delete done[id];
+    store.set("done", done);
+    render();
+  });
+
+  /* ---------- Календарь .ics ---------- */
+  function icsDate(d){ return iso(d).replace(/-/g,""); }
+  function esc(s){ return s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
+  function fold(line){
+    var out = [], cur = "", bytes = 0;
+    Array.from(line).forEach(function(ch){
+      var b = unescape(encodeURIComponent(ch)).length;
+      if(bytes + b > 73){ out.push(cur); cur = " "; bytes = 1; }
+      cur += ch; bytes += b;
+    });
+    out.push(cur); return out.join("\r\n");
+  }
+  document.getElementById("icsBtn").addEventListener("click", function(){
+    var list = selected();
+    if(!list.length) return;
+    var stamp = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+    var lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MCFER KZ//Otchety 2027//RU","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+    list.forEach(function(f){
+      var dl = deadline(f), next = new Date(dl.date); next.setDate(next.getDate()+1);
+      var desc = f.name+". Последний день сдачи – "+human(dl.date)+" 2027 г. "+
+        "Подготовить: "+f.prep.join("; ")+". Сдать: cabinet.stat.gov.kz (нужна ЭЦП).";
+      lines.push("BEGIN:VEVENT",
+        "UID:otk2027-"+f.id+"@otruda.mcfr.kz",
+        "DTSTAMP:"+stamp,
+        "DTSTART;VALUE=DATE:"+icsDate(dl.date),
+        "DTEND;VALUE=DATE:"+icsDate(next),
+        fold("SUMMARY:"+esc("Сдать отчёт "+f.idx)),
+        fold("DESCRIPTION:"+esc(desc)),
+        "TRANSP:TRANSPARENT",
+        "BEGIN:VALARM","ACTION:DISPLAY",fold("DESCRIPTION:"+esc("Через 10 дней срок отчёта "+f.idx)),"TRIGGER:-P10D","END:VALARM",
+        "BEGIN:VALARM","ACTION:DISPLAY",fold("DESCRIPTION:"+esc("Через 3 дня срок отчёта "+f.idx)),"TRIGGER:-P3D","END:VALARM",
+        "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    try{
+      var blob = new Blob([lines.join("\r\n")], {type:"text/calendar;charset=utf-8"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "otchety-2027.ics";
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      toast("Файл календаря скачан – откройте его, чтобы добавить сроки");
+    }catch(e){
+      toast("Браузер не дал скачать файл – откройте календарь в новой вкладке");
+    }
+  });
+
+  document.getElementById("printBtn").addEventListener("click", function(){
+    document.querySelectorAll("details.more").forEach(function(d){ d.open = true; });
+    try{ window.print(); }catch(e){}
+  });
+
+  function toast(t){
+    var el = document.getElementById("toast");
+    el.textContent = t; el.classList.add("on");
+    setTimeout(function(){ el.classList.remove("on"); }, 2800);
+  }
+
+  show(0);
+})();
+</script>
+</body>
+</html>
