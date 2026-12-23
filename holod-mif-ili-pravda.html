@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Миф или правда</title><style>
+:root{--bg:#F2F6F5;--card:#FFFFFF;--soft:#E9F0EE;--line:#D3DFDB;--ink:#15302A;--muted:#566B65;
+--acc:#0E6B5C;--acc-ink:#FFFFFF;--acc-soft:#DCEEE9;--ok:#1E7A3C;--ok-soft:#E1F3E6;--bad:#B3261E;--bad-soft:#FBE4E2;--warn:#9A4A12;--warn-soft:#FBEBDD}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1917;--card:#15221F;--soft:#1B2B27;--line:#2A3D38;--ink:#E3EDEA;--muted:#98ADA7;
+--acc:#52C2A8;--acc-ink:#08201B;--acc-soft:#1C3832;--ok:#7FD69A;--ok-soft:#173323;--bad:#F28B82;--bad-soft:#3B201E;--warn:#F0A76B;--warn-soft:#3A2A1C}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1917;--card:#15221F;--soft:#1B2B27;--line:#2A3D38;--ink:#E3EDEA;--muted:#98ADA7;
+--acc:#52C2A8;--acc-ink:#08201B;--acc-soft:#1C3832;--ok:#7FD69A;--ok-soft:#173323;--bad:#F28B82;--bad-soft:#3B201E;--warn:#F0A76B;--warn-soft:#3A2A1C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px 18px}
+.eyebrow{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:20px;line-height:1.2;margin:4px 0 6px}
+.lede{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.prog{flex:1;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.situ{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.phrase{font-size:16px;font-weight:600;line-height:1.35}
+.say{position:relative;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:16px;font-weight:600}
+.who{font-size:12px;color:var(--muted);margin-bottom:6px}
+.opts{display:grid;gap:7px;margin-top:10px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.dim{opacity:.55}
+.grid5{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}
+.grid5 .opt:last-child{grid-column:1/-1}
+.opt small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.fb{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px}
+.fb.ok{background:var(--ok-soft)}.fb.bad{background:var(--bad-soft)}
+.fb b{display:block;margin-bottom:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.score{font-size:28px;font-weight:700;color:var(--acc)}
+.list{margin:8px 0 0;padding-left:20px}.list li{margin:4px 0}
+.step{font-size:11.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;display:block;margin-top:8px}
+.acts{display:grid;gap:5px;margin-top:6px}
+.act{display:flex;gap:9px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 9px;font:inherit;font-size:13.5px;cursor:pointer;line-height:1.3}
+button.act:hover:not(:disabled){border-color:var(--acc)}
+.act .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.act.on .n{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.act.on{border-color:var(--acc)}
+.act.ok{border-color:var(--ok);background:var(--ok-soft)}
+.act.bad{border-color:var(--bad);background:var(--bad-soft)}
+.act.miss{border-style:dashed;border-color:var(--warn);background:var(--warn-soft)}
+.act .why{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head>
+<body><div class="wrap">
+<div class="eyebrow">Тренажёр · Переохлаждение и обморожение</div>
+<h1>Миф или правда</h1>
+<p class="lede">Распространённые советы о холоде – отметьте, верно это или миф.</p>
+<div id="app"></div>
+</div>
+<script>
+(function(){"use strict";
+const DATA={"fixed": true, "onlyWrong": true, "okTxt": "Верно.", "badTxt": "Не совсем.", "perfect": "Отлично: мифы вас не собьют.", "notPerfect": "Посмотрите пояснения к ответам с ошибками.", "sumTitle": "Коротко", "note": "Порядок действий при обморожении – по Стандарту оказания первой помощи. Тренажёр не заменяет обучение оказанию первой помощи.", "items": [{"q": "Обмороженное место нужно растереть снегом.", "why": "Снег повреждает кожу и усиливает охлаждение. Растирать нельзя ни снегом, ни руками.", "o": [{"t": "Верно", "ok": false}, {"t": "Миф", "ok": true}]}, {"q": "Немного спиртного помогает согреться.", "why": "Ощущение тепла обманчиво: сосуды кожи расширяются, и тело быстрее отдаёт тепло. Человек хуже замечает, что замерзает.", "o": [{"t": "Верно", "ok": false}, {"t": "Миф", "ok": true}]}, {"q": "Мокрую одежду и перчатки нужно сменить на сухие.", "why": "Влажная одежда почти не греет: вода отводит тепло от тела во много раз быстрее, чем воздух.", "o": [{"t": "Верно", "ok": true}, {"t": "Миф", "ok": false}]}, {"q": "Обмороженные руки быстрее отогреются в горячей воде.", "why": "Согревать нужно постепенно – в тёплой, но не горячей воде. Горячие предметы прикладывать нельзя.", "o": [{"t": "Верно", "ok": false}, {"t": "Миф", "ok": true}]}, {"q": "Обмороженную щёку можно согреть тёплой ладонью.", "why": "Тёплая ладонь согревает постепенно и не повреждает кожу.", "o": [{"t": "Верно", "ok": true}, {"t": "Миф", "ok": false}]}, {"q": "Если человек на холоде перестал дрожать – значит, согрелся.", "why": "Если дрожь прекратилась, а теплее не стало, переохлаждение усиливается. Нужно срочно в тепло и вызвать скорую помощь.", "o": [{"t": "Верно", "ok": false}, {"t": "Миф", "ok": true}]}, {"q": "Пострадавшему в сознании можно дать тёплое питьё.", "why": "Тёплое питьё входит в порядок действий по Стандарту оказания первой помощи.", "o": [{"t": "Верно", "ok": true}, {"t": "Миф", "ok": false}]}, {"q": "Пузыри на обмороженном участке нужно проколоть.", "why": "Пузыри не прокалывают – наложите повязку из подручных средств и дождитесь медиков.", "o": [{"t": "Верно", "ok": false}, {"t": "Миф", "ok": true}]}, {"q": "Хлопковое бельё – лучший выбор для работы на морозе.", "why": "Хлопок намокает от пота и начинает охлаждать. Ближе к телу лучше бельё, которое отводит влагу.", "o": [{"t": "Верно", "ok": false}, {"t": "Миф", "ok": true}]}, {"q": "Обмороженный участок может перестать болеть и чувствоваться.", "why": "Потеря чувствительности – признак обморожения, а не того, что всё прошло.", "o": [{"t": "Верно", "ok": true}, {"t": "Миф", "ok": false}]}, {"q": "Замерзающий человек всегда сам чувствует, что ему пора в тепло.", "why": "На холоде человек плохо ощущает, насколько остыл. Поэтому следите и за коллегами.", "o": [{"t": "Верно", "ok": false}, {"t": "Миф", "ok": true}]}]};
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function plural(n,a,b,c){const m10=n%10,m100=n%100;if(m10===1&&m100!==11)return a;if(m10>=2&&m10<=4&&(m100<10||m100>=20))return b;return c;}
+
+let order=[],i=0,right=0,picked=null,optOrder=[],wrongs=new Set();
+function start(){order=shuffle(DATA.items.map((_,n)=>n));i=0;right=0;picked=null;wrongs=new Set();draw();}
+function draw(){
+  const n=order.length; if(i>=n) return finish();
+  const it=DATA.items[order[i]];
+  if(picked===null) optOrder = DATA.fixed ? it.o.map((_,k)=>k) : shuffle(it.o.map((_,k)=>k));
+  let h='<div class="bar"><span>'+(i+1)+' из '+n+'</span><span class="prog"><i style="width:'+(i/n*100)+'%"></i></span></div><div class="card">';
+  h+=DATA.who?'<div class="who">'+esc(DATA.who)+'</div>':'';
+  h+='<div class="say">'+esc(it.q)+'</div><div class="opts"'+(DATA.fixed?' style="grid-template-columns:1fr 1fr"':'')+'>';
+  h+=optOrder.map(k=>{const o=it.o[k];let c="";if(picked!==null){if(o.ok)c=" ok";else if(k===picked)c=" bad";else c=" dim";}
+    return '<button class="opt'+c+'" data-k="'+k+'"'+(picked!==null?" disabled":"")+'>'+esc(o.t)+'</button>';}).join("");
+  h+='</div>';
+  if(picked!==null){const o=it.o[picked];h+='<div class="fb '+(o.ok?"ok":"bad")+'"><b>'+(o.ok?DATA.okTxt:DATA.badTxt)+'</b>'+esc(o.why||it.why)+'</div><div class="row"><button class="btn" id="next">'+(i+1<n?"Дальше":"Итоги")+'</button></div>';}
+  h+='</div>';
+  $("app").innerHTML=h;
+  document.querySelectorAll(".opt[data-k]").forEach(b=>b.onclick=()=>{picked=+b.dataset.k;if(it.o[picked].ok)right++;else wrongs.add(order[i]);draw();});
+  const nx=$("next");if(nx){nx.onclick=()=>{i++;picked=null;draw();};nx.focus();}
+}
+function finish(){
+  const n=DATA.items.length;
+  let h='<div class="card"><div class="score">'+right+' из '+n+'</div><div class="who">'+(right===n?DATA.perfect:DATA.notPerfect)+'</div>';
+  const list=DATA.onlyWrong?DATA.items.filter((it,n)=>!wrongs.has(n)?false:true):DATA.items;
+  if(list.length) h+='<p style="margin:12px 0 4px;font-weight:700">'+esc(DATA.onlyWrong?"Где была ошибка":DATA.sumTitle)+'</p><ul class="list">'+list.map(it=>'<li>'+(it.o[0].ok?'✓ ':'✗ ')+esc(it.q)+' – <span style="color:var(--muted)">'+esc(it.why)+'</span>'+'</li>').join("")+'</ul>';
+  h+='<div class="row"><button class="btn" id="again">Пройти ещё раз</button></div>'+(DATA.note?'<p class="note">'+esc(DATA.note)+'</p>':'')+'</div>';
+  $("app").innerHTML=h;$("again").onclick=start;
+}
+start();
+
+})();
+</script>
+<script>
+(function(){function send(){parent.postMessage({type:"biot-height",id:"holod-mif-ili-pravda",height:document.body.scrollHeight},"*");}
+new ResizeObserver(send).observe(document.body);window.addEventListener("load",send);})();
+</script>
+</body></html>
