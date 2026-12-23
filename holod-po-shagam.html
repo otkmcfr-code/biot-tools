@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что делать по шагам</title><style>
+:root{--bg:#F2F6F5;--card:#FFFFFF;--soft:#E9F0EE;--line:#D3DFDB;--ink:#15302A;--muted:#566B65;
+--acc:#0E6B5C;--acc-ink:#FFFFFF;--acc-soft:#DCEEE9;--ok:#1E7A3C;--ok-soft:#E1F3E6;--bad:#B3261E;--bad-soft:#FBE4E2;--warn:#9A4A12;--warn-soft:#FBEBDD}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1917;--card:#15221F;--soft:#1B2B27;--line:#2A3D38;--ink:#E3EDEA;--muted:#98ADA7;
+--acc:#52C2A8;--acc-ink:#08201B;--acc-soft:#1C3832;--ok:#7FD69A;--ok-soft:#173323;--bad:#F28B82;--bad-soft:#3B201E;--warn:#F0A76B;--warn-soft:#3A2A1C}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1917;--card:#15221F;--soft:#1B2B27;--line:#2A3D38;--ink:#E3EDEA;--muted:#98ADA7;
+--acc:#52C2A8;--acc-ink:#08201B;--acc-soft:#1C3832;--ok:#7FD69A;--ok-soft:#173323;--bad:#F28B82;--bad-soft:#3B201E;--warn:#F0A76B;--warn-soft:#3A2A1C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px 18px}
+.eyebrow{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:20px;line-height:1.2;margin:4px 0 6px}
+.lede{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.prog{flex:1;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.situ{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.phrase{font-size:16px;font-weight:600;line-height:1.35}
+.say{position:relative;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:16px;font-weight:600}
+.who{font-size:12px;color:var(--muted);margin-bottom:6px}
+.opts{display:grid;gap:7px;margin-top:10px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.dim{opacity:.55}
+.grid5{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}
+.grid5 .opt:last-child{grid-column:1/-1}
+.opt small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.fb{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px}
+.fb.ok{background:var(--ok-soft)}.fb.bad{background:var(--bad-soft)}
+.fb b{display:block;margin-bottom:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.score{font-size:28px;font-weight:700;color:var(--acc)}
+.list{margin:8px 0 0;padding-left:20px}.list li{margin:4px 0}
+.step{font-size:11.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;display:block;margin-top:8px}
+.acts{display:grid;gap:5px;margin-top:6px}
+.act{display:flex;gap:9px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 9px;font:inherit;font-size:13.5px;cursor:pointer;line-height:1.3}
+button.act:hover:not(:disabled){border-color:var(--acc)}
+.act .n{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.act.on .n{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.act.on{border-color:var(--acc)}
+.act.ok{border-color:var(--ok);background:var(--ok-soft)}
+.act.bad{border-color:var(--bad);background:var(--bad-soft)}
+.act.miss{border-style:dashed;border-color:var(--warn);background:var(--warn-soft)}
+.act .why{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head>
+<body><div class="wrap">
+<div class="eyebrow">Тренажёр · Переохлаждение и обморожение</div>
+<h1>Что делать по шагам</h1>
+<p class="lede">Выберите правильные действия в нужном порядке и проверьте себя.</p>
+<div id="app"></div>
+</div>
+<script>
+(function(){"use strict";
+const DATA=[{"name": "Обморожение пальцев", "situ": "Бригада работает на открытой площадке при −20 °С и ветре. У монтажника побелели два пальца, он говорит, что не чувствует их. Он в сознании, отвечает внятно.", "done": "Вы действовали по Стандарту оказания первой помощи: вызвали помощь, перевели в тепло и согревали постепенно.", "acts": [{"t": "Вызвать скорую помощь по 103 или 112", "r": 1, "why": "Если пострадавший в сознании и дышит, вызывают скорую помощь."}, {"t": "Перевести пострадавшего в тёплое помещение", "r": 1, "why": "Согревать можно только в тепле."}, {"t": "Аккуратно снять перчатку и мокрую одежду с поражённой руки", "r": 2, "why": "Влажная и тесная одежда продолжает охлаждать и пережимает сосуды."}, {"t": "Дать тёплое питьё", "r": 3, "why": "Тёплое питьё дают человеку в сознании, когда он уже в тепле."}, {"t": "Согревать пальцы постепенно – в тёплой, но не горячей воде", "r": 3, "why": "Согревают постепенно, без горячих предметов."}, {"t": "Наложить повязку из подручных средств", "r": 4, "why": "Повязку накладывают на поражённые участки после согревания."}, {"t": "Не оставлять одного и следить за состоянием до приезда скорой", "r": 5, "why": "Состояние контролируют до приезда медиков."}, {"t": "Растереть пальцы снегом", "r": 0, "why": "Растирать нельзя: это повреждает кожу и усиливает охлаждение."}, {"t": "Положить руку к обогревателю, чтобы быстрее согреть", "r": 0, "why": "Горячие предметы прикладывать нельзя – согревают постепенно."}, {"t": "Дать немного спиртного, чтобы согрелся", "r": 0, "why": "Алкоголь противопоказан: тело остывает быстрее."}]}, {"name": "Переохлаждение", "situ": "Разнорабочий два часа расчищал снег. Он перестал дрожать, движения замедленные, на вопросы отвечает невпопад. Он в сознании и дышит.", "done": "Вы распознали опасные признаки переохлаждения и действовали правильно.", "acts": [{"t": "Вызвать скорую помощь по 103 или 112", "r": 1, "why": "Дрожь прекратилась, а речь спутана – это опасные признаки, нужна скорая."}, {"t": "Проводить пострадавшего в тёплое помещение", "r": 1, "why": "Первое, что нужно, – тепло."}, {"t": "Снять мокрую одежду, переодеть в сухое и укутать", "r": 2, "why": "Мокрая одежда продолжает отводить тепло от тела."}, {"t": "Дать тёплое питьё, если он может пить сам", "r": 3, "why": "Питьё дают только человеку в сознании, который может глотать."}, {"t": "Не оставлять одного и следить за состоянием до приезда скорой", "r": 4, "why": "Состояние может ухудшиться – рядом должен кто-то быть."}, {"t": "Отправить его одного греться в бытовку", "r": 0, "why": "Замерзающий человек плохо оценивает своё состояние – одного не оставляют."}, {"t": "Раз перестал дрожать – значит, согрелся, вернуть к работе", "r": 0, "why": "Прекращение дрожи без согревания – опасный признак, а не улучшение."}, {"t": "Посадить в горячую ванну, чтобы быстрее согрелся", "r": 0, "why": "Согревать нужно постепенно, резкое согревание опасно."}, {"t": "Дать спиртного для согрева", "r": 0, "why": "Алкоголь противопоказан: тело остывает быстрее."}]}];
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function plural(n,a,b,c){const m10=n%10,m100=n%100;if(m10===1&&m100!==11)return a;if(m10>=2&&m10<=4&&(m100<10||m100>=20))return b;return c;}
+
+let sc=0,shown=[],chosen=[],checked=false;
+function start(k){sc=k;shown=shuffle(DATA[k].acts.map((_,n)=>n));chosen=[];checked=false;draw();}
+function tabs(){return '<div class="tabs" role="group" aria-label="Ситуация">'+DATA.map((s,k)=>'<button class="tab" data-k="'+k+'" aria-pressed="'+(k===sc)+'">'+esc(s.name)+'</button>').join("")+'</div>';}
+function draw(){
+  const S=DATA[sc];
+  let h=tabs()+'<div class="card">'+(checked?'':'<div class="who">Ситуация</div><div class="say" style="font-weight:500;font-size:15px">'+esc(S.situ)+'</div>');
+  if(!checked){
+    h+='<div class="hint">Нажимайте на действия в том порядке, в каком их нужно выполнить. Неверные действия не выбирайте. Повторное нажатие убирает действие.</div><div class="acts">';
+    h+=shown.map(k=>{const a=S.acts[k],pos=chosen.indexOf(k);
+      return '<button class="act'+(pos>=0?" on":"")+'" data-k="'+k+'"><span class="n">'+(pos>=0?pos+1:"")+'</span><span>'+esc(a.t)+'</span></button>';}).join("");
+    h+='</div><div class="row"><button class="btn" id="check"'+(chosen.length?"":" disabled")+'>Проверить</button><button class="btn ghost" id="reset"'+(chosen.length?"":" disabled")+'>Сбросить</button></div>';
+  } else {
+    const res=evaluate();
+    h+='<div class="fb '+(res.ok?"ok":"bad")+'"><b>'+(res.ok?"Всё верно.":"Есть ошибки.")+'</b>'+esc(res.ok?S.done:"Сравните свой порядок с правильным.")+'</div>';
+    h+='<p style="margin:12px 0 4px;font-weight:700">Правильный порядок</p><div class="acts">';
+    h+=S.acts.map((a,k)=>[a,k]).filter(x=>x[0].r>0).sort((x,y)=>x[0].r-y[0].r).map((x,n)=>{const [a,k]=x,pos=chosen.indexOf(k);
+      let cls="ok",note="";
+      if(pos<0){cls="miss";note="Пропущено. "+a.why;} else if(res.bad.has(k)){cls="bad";note="Не по порядку. "+a.why;}
+      return '<div class="act '+cls+'" style="cursor:default"><span class="n">'+(n+1)+'</span><span>'+esc(a.t)+(note?'<span class="why">'+esc(note)+'</span>':'')+'</span></div>';}).join("");
+    h+='</div>';
+    const wrong=chosen.filter(k=>S.acts[k].r===0);
+    if(wrong.length) h+='<p style="margin:12px 0 4px;font-weight:700">Так делать нельзя</p><div class="acts">'+wrong.map(k=>'<div class="act bad" style="cursor:default"><span class="n">✕</span><span>'+esc(S.acts[k].t)+'<span class="why">'+esc(S.acts[k].why)+'</span></span></div>').join("")+'</div>';
+    h+='<div class="row"><button class="btn" id="again">Пройти ещё раз</button><button class="btn ghost" id="other">'+esc(DATA[(sc+1)%DATA.length].name)+'</button></div>';
+  }
+  h+='<p class="note">Порядок действий – по Стандарту оказания первой помощи. Тренажёр не заменяет обучение оказанию первой помощи.</p></div>';
+  $("app").innerHTML=h;
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>start(+b.dataset.k));
+  document.querySelectorAll(".act[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,p=chosen.indexOf(k);if(p>=0)chosen.splice(p,1);else chosen.push(k);draw();});
+  const c=$("check");if(c)c.onclick=()=>{checked=true;draw();};
+  const r=$("reset");if(r)r.onclick=()=>{chosen=[];draw();};
+  const a=$("again");if(a)a.onclick=()=>start(sc);
+  const o=$("other");if(o)o.onclick=()=>start((sc+1)%DATA.length);
+}
+function evaluate(){
+  const S=DATA[sc],bad=new Map();
+  const picks=chosen.filter(k=>S.acts[k].r>0);
+  // действие стоит не на месте, если перед ним выбрано действие с бóльшим рангом
+  picks.forEach((k,idx)=>{const r=S.acts[k].r;for(let j=0;j<idx;j++){if(S.acts[picks[j]].r>r){bad.set(k,"Не по порядку: "+S.acts[k].why);break;}}});
+  const wrong=chosen.some(k=>S.acts[k].r===0), miss=S.acts.some((a,k)=>a.r>0&&chosen.indexOf(k)<0);
+  return {bad, ok:!wrong&&!miss&&bad.size===0};
+}
+start(0);
+
+})();
+</script>
+<script>
+(function(){function send(){parent.postMessage({type:"biot-height",id:"holod-po-shagam",height:document.body.scrollHeight},"*");}
+new ResizeObserver(send).observe(document.body);window.addEventListener("load",send);})();
+</script>
+</body></html>
