@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Куда уйдет газ?</title>
+<style>
+:root{--g:#007760;--gd:#005c4a;--gl:#e6f2ef;--t:#1f2b28;--m:#55635f;--b:#c9d6d2;--r:#b3261e;--rl:#fcedeb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.4 Arial,Helvetica,sans-serif;color:var(--t);background:#fff}
+#app{max-width:600px;margin:0 auto;border:1px solid var(--b);border-radius:10px;overflow:hidden}
+header{background:var(--g);color:#fff;padding:14px 20px}
+header h1{font-size:20px;line-height:1.25;margin:0}
+header p{margin:3px 0 0;font-size:14px}
+main{padding:14px 18px 18px}
+p{margin:0 0 10px}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+#tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-height:44px;margin-bottom:12px}
+.chip{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:5px 9px;background:#fff;border:2px solid var(--g);border-radius:8px;font-size:15px;font-weight:bold;line-height:1.15;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip i{flex:none;width:13px;height:13px;border-radius:50%;background:var(--c);border:1px solid rgba(0,0,0,.45)}
+.chip.sel{background:var(--gl);box-shadow:0 0 0 3px #f0a500}
+.chip.drag{position:relative;z-index:9;cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.3);pointer-events:none}
+.done .chip{cursor:default;touch-action:auto;min-height:34px;font-size:14px;padding:3px 8px}
+.chip.ok{border-color:var(--g)}.chip.bad{border-color:var(--r);color:var(--r)}
+#scene{position:relative;min-height:380px;border-radius:8px;overflow:hidden;background:#a98d6b}
+.sky{position:absolute;inset:0 0 auto;height:46px;background:#dcebf2;border-bottom:7px solid #6d9a5b}
+.wall{position:absolute;left:24px;right:24px;top:38px;bottom:14px;background:#9aa3a1;border-radius:4px 4px 8px 8px}
+.in{position:absolute;left:36px;right:36px;top:38px;bottom:26px;background:#f1f4f3;overflow:hidden}
+.lid{position:absolute;left:8px;top:30px;width:92px;height:9px;background:#4c5654;border-radius:3px;transform:rotate(-7deg)}
+.water{position:absolute;left:0;right:0;bottom:0;height:22px;background:#6f6a4a;color:#fff;font-size:13px;line-height:22px;text-align:center;z-index:3}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#play{display:grid;grid-template-columns:232px 1fr;gap:12px}
+#cards{display:flex;flex-direction:column;gap:8px}
+.z{position:relative;flex:1 0 auto;min-height:84px;border:2px dashed #6b7d78;border-radius:8px;background:#fff;padding:8px;cursor:pointer}
+.z>button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;margin-bottom:6px;font-size:15px;font-weight:bold;color:#33423e;text-align:left;cursor:pointer}
+.z>button i{flex:none;width:18px;height:26px;border:2px solid #7c8885;border-top-color:#4c5654;border-radius:1px 1px 3px 3px}
+#top>button i{background:linear-gradient(var(--g) 45%,#fff 45%)}#bot>button i{background:linear-gradient(#fff 55%,var(--g) 55%)}#all>button i{background:var(--g)}
+.z .lst{display:flex;flex-wrap:wrap;gap:5px}
+.z .chip{min-height:32px;font-size:14px;padding:3px 8px}
+.z.over{background:var(--gl);border-color:var(--g);border-style:solid}
+.done .z,.done .z>button{cursor:default}.done .z{border-style:solid;border-color:var(--b)}
+#hl{position:absolute;left:0;right:0;background:var(--g);opacity:0;transition:opacity .15s;height:0;top:0}
+#play:has(#top.over) #hl,#play:has(#top:hover) #hl{opacity:.2;height:42%}
+#play:has(#bot.over) #hl,#play:has(#bot:hover) #hl{opacity:.2;height:42%;top:auto;bottom:22px}
+#play:has(#all.over) #hl,#play:has(#all:hover) #hl{opacity:.2;height:100%}
+.done #hl{display:none}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.main{background:var(--g);border:2px solid var(--g);color:#fff;font-weight:bold;padding:10px 18px;border-radius:8px;cursor:pointer}
+.main:hover{background:var(--gd)}
+.main:disabled{background:#e3e8e6;border-color:#e3e8e6;color:#5f6c68;cursor:default}
+#say{font-size:15px;color:var(--m);flex:1;min-width:200px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{display:flex;align-items:center;gap:6px;border:1px solid #7d918b;background:#fff;border-radius:7px;padding:8px 10px;font-size:14px;cursor:pointer}
+.tabs i{width:11px;height:11px;border-radius:50%;background:var(--c);border:1px solid rgba(0,0,0,.45)}
+.tabs [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:bold}
+#info{border-left:5px solid var(--g);background:var(--gl);border-radius:6px;padding:11px 14px;min-height:128px;font-size:15px}
+#info.bad{border-color:var(--r);background:var(--rl)}
+#info p:last-child{margin:0}#info p{margin-bottom:6px}
+[hidden]{display:none!important}
+@media(max-width:480px){#tray{grid-template-columns:1fr 1fr}main{padding:12px}#play{grid-template-columns:148px 1fr;gap:8px}.wall{left:6px;right:6px}.in{left:14px;right:14px}.z{padding:6px}.z>button{font-size:14px;line-height:1.2}.z .chip{font-size:13px;padding:2px 5px;gap:4px;font-size:12.5px;white-space:nowrap}.z .chip i{width:10px;height:10px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>Куда уйдет газ?</h1><p>Канализационный колодец в разрезе</p></header>
+<main>
+<div id="ask"><p>Определите, где соберется каждый газ. Перетащите его на нужный ответ или нажмите на газ, а затем на ответ.</p><div id="tray"></div></div>
+<div id="res" hidden><p id="score" tabindex="-1" style="font-weight:bold;outline:none"></p><div class="tabs" id="tabs"></div></div>
+<div id="play"><div id="cards">
+<div class="z" id="top" data-z="top"><button><i></i>Вверху</button><div class="lst"></div></div>
+<div class="z" id="bot" data-z="bot"><button><i></i>Внизу</button><div class="lst"></div></div>
+<div class="z" id="all" data-z="all"><button><i></i>По всему объему</button><div class="lst"></div></div>
+</div>
+<div id="scene"><div class="sky"></div><div class="wall"></div><div class="in"><div id="hl"></div><canvas id="cv"></canvas><div class="water">Стоки и осадок</div></div><div class="lid"></div></div></div>
+<div id="after" hidden style="margin-top:12px"><div id="info" aria-live="polite"></div></div>
+<div class="nav"><span id="say" aria-live="polite"></span><button class="main" id="go" disabled>Проверить</button></div>
+</main>
+</div>
+<script>
+const G={
+ ch4:{n:'Метан',c:'#e08a00',z:'top',t:'Почти вдвое легче воздуха, поднимается к крышке. Горюч, запаха не имеет.',w:'Искра у люка может вызвать взрыв. Не бейте по крышке и не грейте ее горелкой.'},
+ h2s:{n:'Сероводород',c:'#8a5a00',z:'bot',t:'Примерно в 1,2 раза тяжелее воздуха, скапливается у дна. Выделяется из стоков и осадка.',w:'При высокой концентрации обоняние отключается. Исчезнувший запах не означает, что газа нет.'},
+ co:{n:'Угарный газ',c:'#7b3fa0',z:'all',t:'По плотности почти равен воздуху, поэтому смешивается с ним на любой глубине.',w:'Не имеет ни цвета, ни запаха. Не ставьте генератор и мотопомпу у люка.'},
+ nh3:{n:'Аммиак',c:'#1673b8',z:'top',t:'Почти вдвое легче воздуха, поднимается вверх. Резкий запах раздражает глаза и дыхательные пути.',w:'При утечке холодного аммиака из холодильной установки облако сначала стелется понизу.'}};
+const ZN={top:'вверху',bot:'внизу',all:'по всему объему'},K=['h2s','ch4','co','nh3'];
+const $=i=>document.getElementById(i);let at,sel,done,view,raf,noClick=false;
+function chip(k){const b=document.createElement('button');b.className='chip';b.dataset.k=k;b.style.setProperty('--c',G[k].c);b.innerHTML=`<i></i><span>${G[k].n}</span>`;b.setAttribute('aria-pressed',sel==k);if(sel==k)b.classList.add('sel');
+ if(done){const ok=at[k]==G[k].z;b.classList.add(ok?'ok':'bad');b.querySelector('span').textContent=(ok?'✓ ':'✗ ')+G[k].n;b.onclick=e=>{e.stopPropagation();show(k)}}
+ else{b.onclick=e=>{e.stopPropagation();if(noClick){noClick=false;return}sel=sel==k?null:k;draw();const f=document.querySelector(`.chip[data-k=${k}]`);f&&f.focus()};b.onpointerdown=e=>drag(e,b,k)}
+ return b}
+function drag(e,b,k){if(e.button)return;noClick=false;const x=e.clientX,y=e.clientY;let mv=false;b.setPointerCapture(e.pointerId);
+ const hit=v=>{const el=document.elementFromPoint(v.clientX,v.clientY);return el&&el.closest('.z,#tray')};
+ b.onpointermove=v=>{const dx=v.clientX-x,dy=v.clientY-y;if(!mv&&Math.hypot(dx,dy)<6)return;if(!mv){mv=true;b.classList.add('drag');const p=b.closest('.z');if(p)p.style.zIndex=8}
+  b.style.transform=`translate(${dx}px,${dy}px)`;const h=hit(v);document.querySelectorAll('.z').forEach(z=>z.classList.toggle('over',z==h))};
+ const end=v=>{b.onpointermove=b.onpointerup=b.onpointercancel=null;if(!mv)return;noClick=true;setTimeout(()=>noClick=false,50);
+  document.querySelectorAll('.z').forEach(z=>{z.style.zIndex='';z.classList.remove('over')});
+  const h=v.type=='pointerup'&&hit(v);if(h){if(h.id=='tray')delete at[k];else at[k]=h.dataset.z}sel=null;draw()};
+ b.onpointerup=b.onpointercancel=end}
+function draw(){const tr=$('tray');tr.innerHTML='';document.querySelectorAll('.lst').forEach(l=>l.innerHTML='');
+ K.forEach(k=>(at[k]?document.querySelector(`#${at[k]} .lst`):tr).append(chip(k)));
+ const n=Object.keys(at).length;$('go').disabled=!done&&n<4;
+ $('go').textContent=done?'Попробовать снова':'Проверить';
+ $('say').textContent=done?'':sel?`${G[sel].n}: выберите ответ`:n<4?`Распределено ${n} из 4`:'Все газы распределены. Можно проверять'}
+document.querySelectorAll('.z').forEach(z=>z.onclick=()=>{if(done||!sel)return;at[sel]=z.dataset.z;sel=null;draw()});
+$('go').onclick=()=>{if(done)return reset();done=true;sel=null;$('app').classList.add('done');$('ask').hidden=true;$('res').hidden=$('after').hidden=false;
+ const n=K.filter(k=>at[k]==G[k].z).length;$('score').textContent=`Верно: ${n} из 4. Посмотрите, как газы распределяются в колодце`;draw();show('sum');$('score').focus({preventScroll:true})};
+function show(v){view=v;$('tabs').innerHTML='';['sum',...K].forEach(k=>{const b=document.createElement('button');b.setAttribute('aria-pressed',v==k);b.innerHTML=k=='sum'?'Все газы':`<i style="--c:${G[k].c}"></i>${G[k].n}`;b.onclick=()=>{show(k);$('tabs').children[['sum',...K].indexOf(k)].focus()};$('tabs').append(b)});
+ const I=$('info');if(v=='sum'){I.className='';I.innerHTML='<p><b>Проверяйте воздух на всех уровнях: вверху, посередине и у дна.</b></p><p>Замер только у люка пропустит сероводород, замер только у дна – метан. Спускаться для отбора пробы нельзя.</p><p>Схема показывает общую закономерность. Сквозняк, вентилятор, нагрев и движение стоков перемешивают газы.</p>'}
+ else{const g=G[v],ok=at[v]==g.z;I.className=ok?'':'bad';I.innerHTML=`<p><b>${g.n} – ${ZN[g.z]}.</b> ${ok?'Вы ответили верно.':'Ваш ответ: '+ZN[at[v]]+'.'}</p><p>${g.t}</p><p><b>Помните.</b> ${g.w}</p>`}
+ spread(v=='sum'?K:[v])}
+function spread(ks){cancelAnimationFrame(raf);const c=$('cv'),W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio||1,2);c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);
+ const h=H-24,P=[];ks.forEach(k=>{const n=ks.length>1?75:170;for(let i=0;i<n;i++){const q=Math.pow(Math.random(),1.7)*.42,z=G[k].z;P.push({c:G[k].c,x0:W*(.35+Math.random()*.3),x:6+Math.random()*(W-12),y:6+(h-12)*(z=='top'?q:z=='bot'?1-q:Math.random()),r:3+Math.random()*3,p:Math.random()*6.3,s:Math.random()*.35})}});
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();
+ (function f(now){const t=still?99:Math.max(0,(now-t0)/8000);x.clearRect(0,0,W,H);P.forEach(p=>{let a=Math.min(1,Math.max(0,(t-p.s)/(1-p.s*.5)));const e=a*a*(3-2*a),j=still?0:t*2;
+  x.globalAlpha=.5*Math.min(1,a*5);x.fillStyle=p.c;x.beginPath();x.arc(p.x0+(p.x-p.x0)*e+Math.sin(j+p.p)*4,h+(p.y-h)*e+Math.cos(j*.8+p.p)*3,p.r,0,6.3);x.fill()});
+  if(!still)raf=requestAnimationFrame(f)})(t0)}
+function reset(){cancelAnimationFrame(raf);at={};sel=null;done=false;$('app').classList.remove('done');$('ask').hidden=false;$('res').hidden=$('after').hidden=true;const c=$('cv');c.width=c.width;draw()}
+addEventListener('resize',()=>{if(done)spread(view=='sum'?K:[view])});
+reset();
+</script>
+</body>
+</html>
