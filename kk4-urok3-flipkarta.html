@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>&#1045;&#1076;&#1080;&#1085;&#1099;&#1081; &#1088;&#1072;&#1079;&#1084;&#1077;&#1088; &#1076;&#1086;&#1087;&#1083;&#1072;&#1090;&#1099; &#1074; &#1055;&#1086;&#1083;&#1086;&#1078;&#1077;&#1085;&#1080;&#1080; &#1086;&#1073; &#1086;&#1087;&#1083;&#1072;&#1090;&#1077; &#1090;&#1088;&#1091;&#1076;&#1072;</title><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&display=swap" rel="stylesheet"><style>
+  :root { --orange:#E37913; --orange-dark:#9A4C08; --ink:#2A221B; --body:#5A4D42; --muted:#7A6B5E; --line:#E8DFD5; --soft:#FBF7F2; --new:#FFF1E2; --bad:#9C3418; --badbg:#FDF1EE; --ok:#2E6B2F; --okbg:#EEF6EC; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Golos Text', Arial, sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width:820px; margin:0 auto; padding:22px 16px 26px; }
+  .eyebrow { font-size:13px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--orange-dark); margin:0 0 6px; }
+  h1 { font-size:23px; line-height:1.25; margin:0 0 8px; }
+  .lead { font-size:15px; line-height:1.5; color:var(--body); margin:0 0 16px; }
+  .top { display:flex; align-items:center; gap:12px; margin:0 0 14px; }
+  .bar { flex:1; height:8px; background:var(--line); border-radius:6px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--orange); width:0; transition:width .3s; }
+  .cnt { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .card { border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; color:var(--orange-dark); background:var(--new); border-radius:20px; padding:3px 10px; margin:0 0 10px; }
+  .sit { font-size:16px; line-height:1.5; margin:0 0 8px; }
+  .q { font-size:16px; font-weight:600; line-height:1.45; margin:0 0 12px; }
+  .opt { display:block; width:100%; text-align:left; font-family:inherit; font-size:15px; line-height:1.4; color:var(--ink); background:#fff; border:2px solid var(--line); border-radius:10px; padding:10px 14px; margin:0 0 8px; cursor:pointer; }
+  .opt:hover:not(:disabled) { border-color:#F3C291; background:var(--soft); }
+  .opt:disabled { cursor:default; }
+  .opt.right { border-color:var(--ok); background:var(--okbg); }
+  .opt.wrong { border-color:var(--bad); background:var(--badbg); }
+  .fb { display:none; margin:8px 0 0; border-radius:10px; padding:12px 14px; font-size:15px; line-height:1.5; }
+  .fb.ok { display:block; background:var(--okbg); }
+  .fb.no { display:block; background:var(--badbg); }
+  .fb b { display:block; margin:0 0 4px; }
+  .fb.ok b { color:var(--ok); } .fb.no b { color:var(--bad); }
+  .nav { display:flex; justify-content:flex-end; margin:14px 0 0; }
+  button.main { font-family:inherit; font-size:14px; font-weight:600; border-radius:9px; padding:9px 18px; cursor:pointer; border:2px solid var(--orange); background:var(--orange); color:#fff; }
+  button.main:hover { background:#CC6A0C; }
+  button.main:disabled { background:#F3C291; border-color:#F3C291; cursor:default; }
+  .res { text-align:center; padding:26px 18px; }
+  .score { font-size:44px; font-weight:700; color:var(--orange); margin:6px 0; }
+  .res p { font-size:15px; line-height:1.5; color:var(--body); margin:0 0 14px; }
+  .memo { text-align:left; background:var(--soft); border-radius:12px; padding:14px 16px; font-size:14px; line-height:1.55; color:var(--body); margin:0 0 16px; }
+  .memo b { color:var(--ink); }
+  .memo ul { margin:6px 0 0; padding-left:20px; }
+</style>
+<style>
+.tf{display:flex;gap:10px;margin:0 0 4px}.tf .opt{text-align:center;margin:0}
+.fire{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+@media(max-width:600px){.fire{grid-template-columns:1fr}}
+.chip{font-family:inherit;font-size:15px;line-height:1.4;text-align:left;border:2px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:#F3C291;background:var(--soft)}
+.chip.burn{border-color:var(--orange);background:var(--new);text-decoration:line-through;color:var(--muted)}
+.chip.burn::before{content:"\1F525  ";text-decoration:none}
+.chip.okc{border-color:var(--ok)!important;background:var(--okbg)!important}
+.chip.bad{border-color:var(--bad)!important;background:var(--badbg)!important}
+.hint{font-size:14px;color:var(--muted);margin:0 0 12px}
+.acc{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.acc button.h{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--soft);border:0;padding:14px 16px;cursor:pointer}
+.acc .pl{flex:0 0 30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;font-size:22px;line-height:30px;text-align:center}
+.acc .b{display:none;padding:14px 18px;font-size:15px;line-height:1.55;color:var(--body)}
+.acc.open .b{display:block}
+.acc ol{margin:0;padding-left:20px}.acc li{margin:0 0 8px}
+.acc ul{margin:4px 0 0;padding-left:18px;list-style:"\2013  "}
+</style></head><body><div class="wrap"><p class="eyebrow">&#1055;&#1088;&#1086;&#1074;&#1077;&#1088;&#1100;&#1090;&#1077; &#1089;&#1077;&#1073;&#1103;</p><h1>&#1045;&#1076;&#1080;&#1085;&#1099;&#1081; &#1088;&#1072;&#1079;&#1084;&#1077;&#1088; &#1076;&#1086;&#1087;&#1083;&#1072;&#1090;&#1099; &#1074; &#1055;&#1086;&#1083;&#1086;&#1078;&#1077;&#1085;&#1080;&#1080; &#1086;&#1073; &#1086;&#1087;&#1083;&#1072;&#1090;&#1077; &#1090;&#1088;&#1091;&#1076;&#1072;</h1><div class="top" style="display:none"><div class="bar"><i id="bar"></i></div><span class="cnt" id="cnt"></span></div><div class="card" id="card"></div></div><script>
+var D={"tf": true, "items": [{"q": "\u041c\u043e\u0436\u043d\u043e \u043b\u0438 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0432 \u041f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u0438 \u043e\u0431 \u043e\u043f\u043b\u0430\u0442\u0435 \u0442\u0440\u0443\u0434\u0430 \u0435\u0434\u0438\u043d\u044b\u0439 \u0440\u0430\u0437\u043c\u0435\u0440 \u0434\u043e\u043f\u043b\u0430\u0442\u044b \u0437\u0430 \u0441\u043e\u0432\u043c\u0435\u0449\u0435\u043d\u0438\u0435 \u0434\u043b\u044f \u0432\u0441\u0435\u0445 \u0441\u043b\u0443\u0447\u0430\u0435\u0432 \u0438 \u043d\u0435 \u0441\u043e\u0433\u043b\u0430\u0441\u043e\u0432\u044b\u0432\u0430\u0442\u044c \u0435\u0433\u043e \u0441 \u0440\u0430\u0431\u043e\u0442\u043d\u0438\u043a\u043e\u043c?", "opts": ["\u041c\u043e\u0436\u043d\u043e", "\u041d\u0435\u043b\u044c\u0437\u044f"], "a": 1, "ex": "\u0412 \u0430\u043a\u0442\u0435 \u0440\u0430\u0431\u043e\u0442\u043e\u0434\u0430\u0442\u0435\u043b\u044f \u043c\u043e\u0436\u043d\u043e \u0437\u0430\u043a\u0440\u0435\u043f\u0438\u0442\u044c \u043f\u043e\u0440\u044f\u0434\u043e\u043a \u043e\u043f\u0440\u0435\u0434\u0435\u043b\u0435\u043d\u0438\u044f \u0434\u043e\u043f\u043b\u0430\u0442\u044b, \u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440 \u0434\u0438\u0430\u043f\u0430\u0437\u043e\u043d \u0432 \u043f\u0440\u043e\u0446\u0435\u043d\u0442\u0430\u0445 \u043e\u0442 \u043e\u043a\u043b\u0430\u0434\u0430 \u043f\u043e \u0441\u043e\u0432\u043c\u0435\u0449\u0430\u0435\u043c\u043e\u0439 \u0434\u043e\u043b\u0436\u043d\u043e\u0441\u0442\u0438. \u041d\u043e \u043a\u043e\u043d\u043a\u0440\u0435\u0442\u043d\u044b\u0439 \u0440\u0430\u0437\u043c\u0435\u0440 \u0440\u0430\u0431\u043e\u0442\u043e\u0434\u0430\u0442\u0435\u043b\u044c \u043e\u043f\u0440\u0435\u0434\u0435\u043b\u044f\u0435\u0442 \u043f\u043e \u0441\u043e\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u044e \u0441 \u0440\u0430\u0431\u043e\u0442\u043d\u0438\u043a\u043e\u043c \u0438\u0441\u0445\u043e\u0434\u044f \u0438\u0437 \u043e\u0431\u044a\u0451\u043c\u0430 \u0432\u044b\u043f\u043e\u043b\u043d\u044f\u0435\u043c\u043e\u0439 \u0440\u0430\u0431\u043e\u0442\u044b (\u043f. 3 \u0441\u0442. 111 \u0422\u041a \u0420\u041a). \u041f\u043e\u044d\u0442\u043e\u043c\u0443 \u0435\u0433\u043e \u0443\u043a\u0430\u0437\u044b\u0432\u0430\u044e\u0442 \u0432 \u0434\u043e\u043f\u043e\u043b\u043d\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u043c \u0441\u043e\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0438."}]},i=0,score=0;
+function $(x){return document.getElementById(x)}
+function show(){var q=D.items[i];$('bar').style.width=(i/D.items.length*100)+'%';$('cnt').textContent=(i+1)+' \u0438\u0437 '+D.items.length;
+var h='';if(q.sit)h+='<span class="tag">\u0421\u0438\u0442\u0443\u0430\u0446\u0438\u044f</span><p class="sit">'+q.sit+'</p>';
+h+='<p class="q">'+q.q+'</p><div class="'+(D.tf?'tf':'')+'">';
+q.opts.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+o+'</button>'});
+h+='</div><div class="fb" id="fb"></div><div class="nav"><button class="main" id="nx" style="display:none">'+(i<D.items.length-1?'\u0421\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0439 \u0432\u043e\u043f\u0440\u043e\u0441':'\u041f\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442')+'</button></div>';
+$('card').innerHTML=h;
+document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){var k=+b.dataset.k,ok=k===q.a;if(ok)score++;
+document.querySelectorAll('.opt').forEach(function(x){x.disabled=true;if(+x.dataset.k===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+var f=$('fb');f.className='fb '+(ok?'ok':'no');f.innerHTML='<b>'+(ok?'\u0412\u044b \u043f\u0440\u0430\u0432\u044b':'\u041d\u0435 \u0441\u043e\u0432\u0441\u0435\u043c \u0442\u0430\u043a')+'</b>'+q.ex;if(D.items.length>1)$('nx').style.display='inline-block'}});
+$('nx').onclick=function(){i++;if(i<D.items.length)show();else res()}}
+function res(){$('bar').style.width='100%';$('cnt').textContent='';var n=D.items.length;
+$('card').innerHTML='<div class="res"><p>\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442</p><div class="score">'+score+' \u0438\u0437 '+n+'</div><p>'+(score===n?'\u041e\u0442\u043b\u0438\u0447\u043d\u043e, \u0432\u044b \u0440\u0430\u0437\u043e\u0431\u0440\u0430\u043b\u0438\u0441\u044c!':score>=n/2?'\u041d\u0435\u043f\u043b\u043e\u0445\u043e, \u043d\u043e \u0441\u0442\u043e\u0438\u0442 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c \u043c\u0430\u0442\u0435\u0440\u0438\u0430\u043b \u0443\u0440\u043e\u043a\u0430.':'\u0421\u0442\u043e\u0438\u0442 \u0435\u0449\u0451 \u043f\u043e\u0438\u0437\u0443\u0447\u0430\u0442\u044c \u043c\u0430\u0442\u0435\u0440\u0438\u0430\u043b.')+'</p><button class="main" id="rs">\u041d\u0430\u0447\u0430\u0442\u044c \u0437\u0430\u043d\u043e\u0432\u043e</button></div>';
+$('rs').onclick=function(){i=0;score=0;show()}}
+show();
+
+</script></body></html>
